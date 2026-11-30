@@ -1,0 +1,401 @@
+version: v1
+timestamp: "2026-11-30T12:00:00Z"
+changelog: |-
+  Initial dataset: 45 samples across easy, average and difficult emails
+  (implicit topics, primary intent, edge cases, noise, long emails).
+samples:
+  # --- easy: simple examples ---
+  - id: email-001
+    email: |-
+      Hey,
+
+      I had a problem with my latest billing in your platform. When I reach out to your service they don't answer.
+      Please look at my latest billings and correct it
+
+      Best regards
+    output: billing
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-002
+    email: |-
+      Good morning,
+
+      I had some trouble regarding my login. When sending request for password generation it didn't work. what can I do?
+
+      Thanks for your help
+      Christina
+    output: account
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-003
+    email: |-
+      Good afternoon,
+
+      Where can I find the physical adress so I can come meet you in person?
+    output: general
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-004
+    email: |-
+      Provide me with explanation on how can I see my profile and modify some informations within.
+      I am waiting for your response
+    output: technical
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  # --- average: implicit topic ---
+  - id: email-005
+    email: |-
+      I don't know why this price was applied to my profile? did you change the price lately of your service?
+      Keep me informed I don't like taking decision on your own without telling client, it is not mentioned in your agreements
+    output: billing
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-006
+    email: |-
+      Hello,
+
+      I want to know what are your competitive advantages regarding your competitors? Is it the price of your subscription or something else?
+    output: general
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-007
+    email: |-
+      Hi man,
+
+      Recently my profile was blocked and I can't access it anymore. How to deal with this?
+    output: account
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-008
+    email: |-
+      Maam,
+
+      Do you have a procedure to buy safer product on your platform? Please provide me with detailed instructions if existing
+    output: technical
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  # --- easy: simple examples ---
+  - id: email-009
+    email: |-
+      I was charged twice for my subscription this month. Can you refund the second payment?
+    output: billing
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-010
+    email: |-
+      Is there a bug on your app? It crashes each time I want to upload my document....
+    output: technical
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-011
+    email: |-
+      Could you change the email address associated with my account?
+    output: account
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-012
+    email: |-
+      Hi,
+
+      Please include our VAT number in the next receipt.
+      Thank you for you actions
+    output: billing
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-013
+    email: |-
+      Do you offer your services in Canada and Mexico?
+      I am living in canada and i will travel to mexico next year.
+    output: general
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-014
+    email: |-
+      What are your customer support opening hours?
+    output: general
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-015
+    email: |-
+      What is this error? The export button dont work on chrome. I am waiting for your response ASAP
+    output: technical
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  # --- average: implicit topic ---
+  - id: email-016
+    email: |-
+      We have a new team lead. Can she take over as the workspace owner?
+    output: account
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-017
+    email: |-
+      HEllo,
+      We are a team of 15 and would like to see how your product works before making a decision of subscription and using your services.
+    output: general
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-018
+    email: |-
+      I left my previous company and no longer have access to my old work email. Can I keep my credentials?
+    output: account
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-019
+    email: |-
+      Last month it was 19 euros. Today I see 29 euros on my bank statement. What changed?
+    output: billing
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  # --- difficult: primary intent vs. distracting keywords ---
+  - id: email-020
+    email: |-
+      My subscription is paid and my account is active, but every report I export comes out blank. What the hell is going on?
+    output: technical
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-021
+    email: |-
+      Hello,
+      I saw several complaints about login problems. Before signing up, can you tell me whether your service is available in Germany?
+      best regards
+    output: general
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-022
+    email: |-
+      The invoice is correct, but the usage figures displayed in the dashboard haven't updated for three days.
+    output: technical
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-023
+    email: |-
+      I reset my password and recovered my account. Could you remove the late fee that was added while I was locked out last week?
+      Urgent!!
+    output: billing
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-024
+    email: |-
+      I already paid the renewal. The person who owns our workspace has left, and we need ownership transferred to me.
+    output: account
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-025
+    email: |-
+      The app froze during checkout, but my bank shows two payments. I only need the extra charge reversed ASAP!
+    output: billing
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  # --- difficult: edge cases (two defensible categories) ---
+  - id: email-026
+    email: |-
+      I cancelled my membership yesterday, but it still shows next month as my renewal date. Can you sort it out?
+    output: billing
+    alternative_output: account
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-027
+    email: |-
+      I reset my password three times and still cannot get into my account. What can I do?
+    output: account
+    alternative_output: technical
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-028
+    email: |-
+      The payment page keeps rejecting my card even though it works everywhere else in the other plarform
+    output: technical
+    alternative_output: billing
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-029
+    email: |-
+      Can my wife use my subscription too, or does she need her own login?
+    output: general
+    alternative_output: account
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-030
+    email: |-
+      My invoice says 50 units, but the dashboard only shows 35. Which number is correct?
+    output: billing
+    alternative_output: technical
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-031
+    email: |-
+      Does the platform work with older Android phones? I can't open it with my phone.
+    output: general
+    alternative_output: technical
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-032
+    email: |-
+      Can you explain how the extra storage works? I noticed there is an additional fee.
+    output: general
+    alternative_output: billing
+    difficulty: difficult
+    choice: Edge cases
+
+  # --- difficult: noise (sarcasm, mixed languages, typos, fragments) ---
+  - id: email-033
+    email: |-
+      Love paying for the same subscription twice. Really great deal for you guys. Can I have the extra payment back?
+    output: billing
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-034
+    email: |-
+      Bonjour, I can't acceder à mon compte, j’ai oublié mon mot de passe. Help please.
+    output: account
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-035
+    email: |-
+      Hola, do you guys offer soporte los weekends? Gracias.
+    output: general
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-036
+    email: |-
+      hi was chargd 49.99 insted of 29.99 pls refund diference
+    output: billing
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-037
+    email: |-
+      hi quick qasa available in uk?
+    output: general
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-038
+    email: |-
+      Refund from last week... still nothing in bank??
+    output: billing
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-039
+    email: |-
+      gr8, another FAQ that tells me nothing. do u actually offer live demos or not?
+    output: general
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-040
+    email: |-
+      cant uplod any pics. keeps sayin errror then screen goes blank
+    output: technical
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-041
+    email: |-
+      need change my email old one gone... new address how??
+    output: account
+    difficulty: difficult
+    choice: Classification with noise
+
+  # --- difficult: long emails ---
+  - id: email-042
+    email: |-
+      Hello,
+
+      Last week, I experienced some difficulties accessing my dashboard, but your support team helped me resolve the issue.
+
+      However, this morning, while reviewing my bank statement, I noticed that I had been charged €89 instead of the usual €49. I haven't requested any additional features or changed my subscription.
+
+      I checked my account settings, but everything seems normal. Could you please investigate this difference and refund the additional amount if it was charged by mistake?
+    output: billing
+    difficulty: difficult
+    choice: Classification of long emails
+
+  - id: email-043
+    email: |-
+      Hi team,
+
+      We recently upgraded to your premium subscription because we needed access to the advanced reporting features. The payment went through successfully, and all our employees have received their invitations.
+
+      Unfortunately, whenever we try to export a report, the application becomes unresponsive. We've tried different browsers, cleared our cache and even tested it on another computer, but nothing seems to work.
+
+      This is becoming quite frustrating because we have an important meeting on Friday and need these reports beforehand.
+
+      Could someone investigate what's causing this issue? We would appreciate a solution as soon as possible.
+
+      Best regards.
+    output: technical
+    difficulty: difficult
+    choice: Classification of long emails
+
+  - id: email-044
+    email: |-
+      Hello,
+
+      Our company has recently undergone some organizational changes, and the employee who originally created our workspace no longer works with us.
+
+      Unfortunately, she was the only administrator of our workspace. Although our monthly invoices are still being paid automatically, nobody on our team can manage user permissions or invite new employees.
+
+      We don't want to create another subscription because we would lose access to our historical data and existing projects.
+
+      Would it be possible to transfer administrative privileges to my profile? I can provide any documentation necessary to prove that I'm authorized to represent the company.
+
+      Please let me know how to proceed.
+
+      Kind regards.
+    output: account
+    difficulty: difficult
+    choice: Classification of long emails
+
+  - id: email-045
+    email: |-
+      Good afternoon,
+
+      I'm currently evaluating several software solutions for our company, which has approximately 120 employees across three European countries.
+
+      I've spent some time exploring your website and reading customer reviews. Your platform appears to meet most of our requirements, although I noticed some comments mentioning technical difficulties and unexpected subscription charges.
+
+      Before making a decision, we'd like to better understand your product's capabilities, particularly regarding multilingual support, data security and integration with third-party applications.
+
+      Do you offer personalized demonstrations for companies? We'd also be interested in speaking with someone who could explain how your solution might fit our business needs.
+
+      Looking forward to hearing from you.
+    output: general
+    difficulty: difficult
+    choice: Classification of long emails

@@ -1,0 +1,160 @@
+# Prompt eval gate: on every pull request that changes files in prompts/, evaluate the base branch
+# and the PR on the same runner, post a summary comment, upload the HTML report, and fail the
+# "prompt-eval" check when critical regressions are found (make that check required in branch
+# protection to block the merge).
+name: prompt-eval
+
+on:
+  # No `paths:` filter here on purpose: a required check that never starts stays "pending" and
+  # blocks every PR that doesn't touch prompts/. The `changes` job does the filtering instead;
+  # when it skips the eval, the skipped required check counts as passed.
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write # post and update the summary comment
+
+concurrency:
+  group: prompt-eval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true # a new push cancels the eval of the previous one
+
+env:
+  PYTHON_VERSION: "3.12"
+  OLLAMA_VERSION: "0.40.19" # same version as local development
+  CLASSIFIER_MODEL: "llama3.1:8b"
+  JUDGE_MODEL: "qwen2.5:7b-instruct"
+  RUN_JUDGE: "false" # "true" adds LLM-judge summary scores; roughly doubles the run time
+  MAX_DROP: "0.05" # block when the pass rate drops more than 5 points
+
+jobs:
+  changes:
+    name: detect prompt changes
+    runs-on: ubuntu-latest
+    outputs:
+      prompts: ${{ steps.diff.outputs.prompts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git diff --name-only "origin/$BASE_REF...HEAD" | grep -q '^prompts/'; then
+            echo "prompts=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prompts=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  prompt-eval:
+    name: prompt-eval
+    needs: changes
+    if: needs.changes.outputs.prompts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Install and start Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION="$OLLAMA_VERSION" sh
+          # The installer starts a systemd service; start the server by hand if it didn't.
+          if ! curl -sf http://127.0.0.1:11434/api/version > /dev/null; then
+            nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          fi
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:11434/api/version && exit 0
+            sleep 1
+          done
+          echo "::error::Ollama did not start"
+          exit 1
+
+      - name: Pull models
+        run: |
+          ollama pull "$CLASSIFIER_MODEL"
+          if [ "$RUN_JUDGE" = "true" ]; then ollama pull "$JUDGE_MODEL"; fi
+
+      - name: Check out the base branch next to the PR
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git worktree add "$RUNNER_TEMP/base" "origin/$BASE_REF"
+
+      # The baseline is evaluated here, on the same runner, rather than taken from a laptop run:
+      # different hardware can change model outputs, which would show up as fake regressions.
+      - name: Eval the base branch (baseline)
+        working-directory: ${{ runner.temp }}/base
+        run: |
+          if [ "$RUN_JUDGE" = "true" ]; then JUDGE_ARGS="--judge-model $JUDGE_MODEL"; else JUDGE_ARGS="--no-judge"; fi
+          python -m email_classifier.evaluate --model "$CLASSIFIER_MODEL" $JUDGE_ARGS \
+            --output "$RUNNER_TEMP/eval/baseline.json"
+
+      - name: Eval the PR
+        run: |
+          if [ "$RUN_JUDGE" = "true" ]; then JUDGE_ARGS="--judge-model $JUDGE_MODEL"; else JUDGE_ARGS="--no-judge"; fi
+          python -m email_classifier.evaluate --model "$CLASSIFIER_MODEL" $JUDGE_ARGS \
+            --output "$RUNNER_TEMP/eval/pr.json"
+
+      # continue-on-error: the comment is posted even when the gate fails; the last step fails the job.
+      - name: Compare, write report, apply the gate
+        id: gate
+        continue-on-error: true
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python -m email_classifier.ci \
+            --run "$RUNNER_TEMP/eval/pr.json" --baseline "$RUNNER_TEMP/eval/baseline.json" \
+            --summary "$RUNNER_TEMP/eval/summary.md" --report "$RUNNER_TEMP/eval/report.html" \
+            --report-url "$RUN_URL" --max-drop "$MAX_DROP"
+
+      - name: Upload report and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prompt-eval-report
+          path: ${{ runner.temp }}/eval/
+          if-no-files-found: ignore
+
+      - name: Post or update the PR comment
+        if: always()
+        # PRs from forks get a read-only token and cannot comment; don't fail the job for that.
+        continue-on-error: true
+        uses: actions/github-script@v7
+        env:
+          SUMMARY_PATH: ${{ runner.temp }}/eval/summary.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- prompt-eval-summary -->';
+            const body = fs.existsSync(process.env.SUMMARY_PATH)
+              ? fs.readFileSync(process.env.SUMMARY_PATH, 'utf8')
+              : `${marker}\n## ⚠️ Prompt eval did not complete\nSee the logs of the [workflow run](${process.env.RUN_URL}).`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Block the merge on critical regressions
+        if: steps.gate.outcome == 'failure'
+        run: |
+          echo "::error::Critical regressions detected. See the PR comment and the prompt-eval-report artifact."
+          exit 1

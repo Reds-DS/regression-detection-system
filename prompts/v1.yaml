@@ -1,0 +1,7 @@
+version: v1
+timestamp: "2026-11-30T13:00:00Z"
+system_prompt: |
+  Classify the customer email into exactly one of these four categories:
+  billing, technical, account, general.
+
+  Also write a one-sentence summary of the email.
