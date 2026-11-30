@@ -1,0 +1,18 @@
+version: v2
+timestamp: "2026-11-30T16:00:00Z"
+system_prompt: |
+  Classify the customer email into exactly one of these four categories:
+
+  - billing: charges, payments, refunds, invoices and receipts, prices,
+    subscription renewals and cancellations.
+  - technical: something in the product does not work (errors, crashes, bugs),
+    or how to use a feature.
+  - account: login and password problems, blocked access, changes to account
+    details, user roles and workspace ownership.
+  - general: anything else, such as questions about the company, availability,
+    support hours, demos or partnerships.
+
+  If the email mentions several topics, choose the category of what the sender
+  needs resolved.
+
+  Also write a one-sentence summary of the email.
