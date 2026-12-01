@@ -1,4 +1,8 @@
-"""Pydantic models for saved eval runs and run-to-run comparisons."""
+"""Pydantic models for saved eval runs and run-to-run comparisons.
+
+Unknown fields are ignored when loading (Pydantic's default), so results files saved before the
+summary and LLM-judge fields were removed still load.
+"""
 
 from __future__ import annotations
 
@@ -22,20 +26,11 @@ class SampleResult(BaseModel):
     predicted: Category | None = None
     exact_match: bool = False  # predicted == expected
     passed: bool = False  # predicted == expected or alternative
-    summary: str | None = None
     latency_s: float | None = None  # wall clock, includes queueing when concurrency > 1
     server_latency_s: float | None = None  # Ollama total_duration for this request
     input_tokens: int | None = None
     output_tokens: int | None = None
     error: str | None = None
-
-    # LLM judge (summary quality)
-    summary_score: int | None = None
-    summary_reasoning: str | None = None
-    judge_latency_s: float | None = None
-    judge_input_tokens: int | None = None
-    judge_output_tokens: int | None = None
-    judge_error: str | None = None
 
 
 class Score(BaseModel):
@@ -47,15 +42,11 @@ class Score(BaseModel):
 
 
 class RunMetrics(BaseModel):
-    summary_score_mean: float | None
-    summaries_scored: int
     latency_mean_s: float | None
     latency_p50_s: float | None
     latency_p95_s: float | None
     input_tokens_total: int
     output_tokens_total: int
-    judge_input_tokens_total: int
-    judge_output_tokens_total: int
 
 
 class CategoryDelta(BaseModel):
@@ -83,7 +74,6 @@ class RunDiff(BaseModel):
     baseline_dataset_version: str
     pass_rate_delta: float | None
     exact_match_rate_delta: float | None
-    summary_score_delta: float | None
     by_category: dict[str, CategoryDelta]
     improvements: list[Flip]  # fail -> pass
     regressions: list[Flip]  # pass -> fail
@@ -95,8 +85,6 @@ class EvalRun(BaseModel):
     dataset_version: str
     model: str
     concurrency: int
-    judge_model: str | None
-    judge_prompt_version: str | None
     started_at: datetime
     duration_s: float
     overall: Score

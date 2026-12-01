@@ -44,6 +44,7 @@ These files make up the CI. They are already in the project:
 | `email_classifier/ci.py` | The gate: compares two runs, writes the PR comment (`summary.md`) and the HTML report, and exits with code 1 on critical regressions. |
 | `email_classifier/evaluate.py` | The eval runner. Its `--output` option saves a run to a chosen file, which CI uses. |
 | `tests/test_ci.py` | Tests for the gate rules, the comment and the exit codes. |
+| `pyproject.toml`, `uv.lock`, `.python-version` | The dependencies, their exact locked versions, and the Python version. CI installs them with `uv sync --locked`. |
 | `.gitignore` | Keeps `.venv/`, caches and generated reports out of git. |
 
 ### How the gate decides (`email_classifier/ci.py`)
@@ -57,7 +58,6 @@ These files make up the CI. They are already in the project:
 **Warnings: shown in the comment but not blocking:**
 
 - other regressions (on average or difficult cases),
-- a lower summary score,
 - settings that differ between the two runs.
 
 To change the rules, edit the workflow:
@@ -195,7 +195,7 @@ blocks those PRs.
 
 **PR comment.** A comment titled "✅ Prompt eval passed" or "❌ Prompt eval failed" shows:
 
-- the scorecard: pass rate, exact match, summary score, and pass rate for each category,
+- the scorecard: pass rate, exact match, and pass rate for each category,
 - the critical findings and the warnings,
 - the table of regressed cases (baseline output vs PR output).
 
@@ -232,7 +232,6 @@ and on regressions of easy cases.
 
 | Option | How |
 |---|---|
-| Add LLM-judge summary scores | Set `RUN_JUDGE: "true"` in the workflow. This also downloads `qwen2.5:7b-instruct` and roughly doubles the run time. The judge score is a warning only; it never blocks. |
 | Change the blocking rules | `MAX_DROP` in the workflow; `--critical-difficulty` on the gate step. |
 | Run on your own computer (faster, no download each time) | Use a **self-hosted runner**: **Settings → Actions → Runners → New self-hosted runner**, then set `runs-on: self-hosted` on the `prompt-eval` job. **Warning:** on a public repository, anyone can open a PR and run code on your computer. Use a self-hosted runner only for a private repository. |
 | Use a different model | Change `CLASSIFIER_MODEL` (and `JUDGE_MODEL`). |
@@ -247,6 +246,7 @@ and on regressions of easy cases.
 | Every PR shows "Expected — waiting for status to be reported" | A `paths:` filter was added to the `on:` trigger. Remove it; the `changes` job does the filtering. |
 | No comment on the PR | The PR comes from a fork. Fork PRs get a read-only token, so the comment step is skipped. The check and the artifact still work. |
 | "Ollama did not start" | Open the step log. Check that `OLLAMA_VERSION` exists at <https://github.com/ollama/ollama/releases>. |
-| The job is cancelled after 150 minutes | The runner is too slow: a private repository or `RUN_JUDGE: "true"`. Raise `timeout-minutes`, turn the judge off, or use a self-hosted runner. |
+| The job is cancelled after 150 minutes | The runner is too slow, for example on a private repository (2 CPU cores). Raise `timeout-minutes` or use a self-hosted runner. |
 | The eval of the base branch fails with "unrecognized arguments: --output" | `main` doesn't have the CI code yet. Merge the CI files into `main` first (step 2). |
-| Unit tests fail in CI | Run `.venv\Scripts\python -m pytest` on your computer, fix the problem, and push again. |
+| Unit tests fail in CI | Run `uv run pytest` on your computer, fix the problem, and push again. |
+| "The lockfile at `uv.lock` needs to be updated" | You changed `pyproject.toml` but not the lock file. Run `uv lock`, commit `uv.lock`, and push again. |

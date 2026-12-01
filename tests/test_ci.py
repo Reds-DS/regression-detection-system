@@ -18,13 +18,12 @@ def classifier(answers: dict[str, str]):
         case = next(i for i, e in EMAIL.items() if e == email.body)
         if case not in answers:
             raise RuntimeError("model unavailable")
-        return ClassificationResult(category=answers[case], summary="A summary.",
-                                    prompt_version=prompt_version, model=model)
+        return ClassificationResult(category=answers[case], prompt_version=prompt_version, model=model)
     return classify
 
 
 def run_with(answers):
-    return run_eval("v1", "v1", classify=classifier(answers), judge=None, save=False, compare=False)
+    return run_eval("v1", "v1", classify=classifier(answers), save=False, compare=False)
 
 
 ALL_CORRECT = dict(EXPECTED)

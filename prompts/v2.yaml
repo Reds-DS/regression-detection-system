@@ -14,5 +14,3 @@ system_prompt: |
 
   If the email mentions several topics, choose the category of what the sender
   needs resolved.
-
-  Also write a one-sentence summary of the email.

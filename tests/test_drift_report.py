@@ -14,21 +14,21 @@ EMAIL = {s.id: s.email for s in DS.samples}
 T0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
 
-def classifier(answers: dict[str, str], summary: str = "A summary."):
+def classifier(answers: dict[str, str], error: str = "model unavailable"):
+    """Fake classifier: answers listed cases; raises RuntimeError(error) for the rest."""
     by_email = {EMAIL[i]: c for i, c in answers.items()}
 
     def classify(email, *, prompt_version, model):
         if email.body not in by_email:
-            raise RuntimeError("model unavailable")
-        return ClassificationResult(category=by_email[email.body], summary=summary,
-                                    prompt_version=prompt_version, model=model)
+            raise RuntimeError(error)
+        return ClassificationResult(category=by_email[email.body], prompt_version=prompt_version, model=model)
 
     return classify
 
 
 @pytest.fixture(scope="module")
 def template_run():
-    return run_eval("v1", "v1", classify=classifier({}), judge=None, save=False, compare=False)
+    return run_eval("v1", "v1", classify=classifier({}), save=False, compare=False)
 
 
 def save_series(tmp_path, template, rates, dataset_version="v1"):
@@ -91,16 +91,17 @@ def test_pin_baseline_roundtrip(tmp_path):
 
 def test_report_shows_regressions_side_by_side(tmp_path):
     base_answers = {"email-001": "billing", "email-009": "billing", "email-004": "account"}
-    run_eval("v1", "v1", classify=classifier(base_answers), judge=None, results_dir=tmp_path)
-    new_answers = {**base_answers, "email-009": "general", "email-004": "technical"}
-    run_eval("v1", "v1", classify=classifier(new_answers, summary="<script>alert(1)</script> bad"),
-             judge=None, results_dir=tmp_path)
+    run_eval("v1", "v1", classify=classifier(base_answers), results_dir=tmp_path)
+    # email-001 now errors, with an HTML payload in the error text: the report must escape it
+    new_answers = {"email-009": "general", "email-004": "technical"}
+    run_eval("v1", "v1", classify=classifier(new_answers, error="<script>alert(1)</script> bad"),
+             results_dir=tmp_path)
     (base_path, _), (run_path, _) = load_history(tmp_path)
 
     page = build_report(run_path, base_path, baseline_source="test", results_dir=tmp_path)
 
     regressions = page.split("Regressions: passed in baseline")[1].split("Improvements:")[0]
-    assert "email-009" in regressions and "email-004" not in regressions
+    assert "email-009" in regressions and "email-001" in regressions and "email-004" not in regressions
     assert '<span class="category">billing</span>' in regressions      # baseline output
     assert '<span class="category">general</span>' in regressions      # this run's output
     improvements = page.split("Improvements: failed in baseline")[1].split("Trends")[0]
@@ -112,7 +113,7 @@ def test_report_shows_regressions_side_by_side(tmp_path):
 
 
 def test_report_flags_same_run_baseline(tmp_path):
-    run_eval("v1", "v1", classify=classifier({"email-001": "billing"}), judge=None, results_dir=tmp_path)
+    run_eval("v1", "v1", classify=classifier({"email-001": "billing"}), results_dir=tmp_path)
     (path, _), = load_history(tmp_path)
     page = build_report(path, path, baseline_source="test", results_dir=tmp_path)
     assert "the baseline is this same run" in page

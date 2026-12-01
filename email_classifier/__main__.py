@@ -8,7 +8,7 @@ from .models import EmailInput
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Classify an email with Claude.")
+    parser = argparse.ArgumentParser(description="Classify an email into one category (billing, technical, account, general).")
     parser.add_argument("--subject", default="")
     parser.add_argument("--body", help="Email body; read from stdin when omitted.")
     parser.add_argument("--sender")

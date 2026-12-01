@@ -1,4 +1,4 @@
-"""Classify an email into a category with a one-sentence summary, using Llama 3.1 8B on Ollama."""
+"""Classify an email into one category label, using Llama 3.1 8B on Ollama."""
 
 from __future__ import annotations
 

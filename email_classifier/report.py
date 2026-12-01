@@ -31,8 +31,8 @@ from .run_models import EvalRun, Flip, RunDiff, SampleResult
 
 REPORTS_DIR = RESULTS_DIR.parent / "reports"
 TREND_RUNS = 10
-METRIC_COLOR = {"pass_rate": "series-1", "exact_match_rate": "series-2", "summary_score": "series-3"}
-METRIC_LABEL = {"pass_rate": "Pass rate", "exact_match_rate": "Exact match", "summary_score": "Summary score (÷5)"}
+METRIC_COLOR = {"pass_rate": "series-1", "exact_match_rate": "series-2"}
+METRIC_LABEL = {"pass_rate": "Pass rate", "exact_match_rate": "Exact match"}
 
 
 # --- formatting -----------------------------------------------------------------
@@ -44,13 +44,11 @@ def esc(value) -> str:
 def fmt(value, kind: str) -> str:
     if value is None:
         return "—"
-    return {"pct": f"{value:.1%}", "score": f"{value:.2f} / 5", "seconds": f"{value:.1f} s",
-            "tokens": f"{value:,}"}[kind]
+    return {"pct": f"{value:.1%}", "seconds": f"{value:.1f} s", "tokens": f"{value:,}"}[kind]
 
 
 def fmt_delta(delta: float, kind: str) -> str:
-    return {"pct": f"{delta * 100:+.1f} pts", "score": f"{delta:+.2f}", "seconds": f"{delta:+.1f} s",
-            "tokens": f"{delta:+,}"}[kind]
+    return {"pct": f"{delta * 100:+.1f} pts", "seconds": f"{delta:+.1f} s", "tokens": f"{delta:+,}"}[kind]
 
 
 def fmt_time(dt: datetime) -> str:
@@ -77,12 +75,10 @@ def delta_cell(base, cur, kind: str, higher_is_better: bool) -> str:
 
 def meta_section(run: EvalRun, run_file: str, baseline: EvalRun, baseline_file: str, baseline_source: str) -> str:
     def rows(r: EvalRun, file: str) -> str:
-        judge = f"{esc(r.judge_model)} (prompt {esc(r.judge_prompt_version)})" if r.judge_model else "not run"
         items = [("Prompt version", r.prompt_version), ("Dataset version", r.dataset_version),
                  ("Model", r.model), ("Timestamp", fmt_time(r.started_at)),
                  ("Concurrency", r.concurrency), ("Duration", f"{r.duration_s:.0f} s"), ("Results file", file)]
-        out = "".join(f"<dt>{k}</dt><dd>{esc(v)}</dd>" for k, v in items)
-        return out + f"<dt>Judge</dt><dd>{judge}</dd>"
+        return "".join(f"<dt>{k}</dt><dd>{esc(v)}</dd>" for k, v in items)
 
     return f"""
 <section class="meta">
@@ -121,16 +117,13 @@ def alerts_section(diff: RunDiff, drift: DriftReport, run_file: str) -> str:
 
 def scorecard_section(base: EvalRun, cur: EvalRun) -> str:
     bm, cm = base.metrics, cur.metrics
-    judge_tokens = lambda m: (m.judge_input_tokens_total + m.judge_output_tokens_total) or None  # noqa: E731
     rows = [
         ("Pass rate", base.overall.pass_rate, cur.overall.pass_rate, "pct", True),
         ("Exact match", base.overall.exact_match_rate, cur.overall.exact_match_rate, "pct", True),
-        ("Summary score (LLM judge)", bm.summary_score_mean, cm.summary_score_mean, "score", True),
         ("Mean latency per request", bm.latency_mean_s, cm.latency_mean_s, "seconds", False),
         ("p95 latency", bm.latency_p95_s, cm.latency_p95_s, "seconds", False),
-        ("Classifier input tokens", bm.input_tokens_total, cm.input_tokens_total, "tokens", False),
-        ("Classifier output tokens", bm.output_tokens_total, cm.output_tokens_total, "tokens", False),
-        ("Judge tokens (in + out)", judge_tokens(bm), judge_tokens(cm), "tokens", False),
+        ("Input tokens", bm.input_tokens_total, cm.input_tokens_total, "tokens", False),
+        ("Output tokens", bm.output_tokens_total, cm.output_tokens_total, "tokens", False),
     ]
     for cat in cur.by_category:
         b, c = base.by_category.get(cat), cur.by_category[cat]
@@ -160,14 +153,7 @@ def output_cell(r: SampleResult | None) -> str:
     else:
         verdict = f'<span class="verdict {"pass" if r.passed else "fail"}">{"PASS" if r.passed else "FAIL"}</span>'
         category = f'<span class="category">{esc(r.predicted.value)}</span>'
-    score = ""
-    if r.summary_score is not None:
-        score = (f'<details class="judge"><summary>Judge: {r.summary_score}/5</summary>'
-                 f'<p>{esc(r.summary_reasoning)}</p></details>')
-    elif r.judge_error:
-        score = f'<div class="muted">Judge error: {esc(r.judge_error)}</div>'
-    summary = f'<p class="summary">{esc(r.summary)}</p>' if r.summary else ""
-    return f"<td>{verdict} {category}{summary}{score}</td>"
+    return f"<td>{verdict} {category}</td>"
 
 
 def cases_section(title: str, empty: str, flips: list[Flip], base: EvalRun, cur: EvalRun,
@@ -293,10 +279,10 @@ def trends_section(history: list[tuple[Path, EvalRun]], drift: DriftReport) -> s
     labels = [run_label(r) for _, r in recent]
     scores = line_chart(
         "trend-scores", f"Scores over the last {len(recent)} run(s)",
-        f"Dataset {drift.dataset_version}. Summary score is the 1–5 judge score divided by 5.",
+        f"Dataset {drift.dataset_version}.",
         labels,
         [{"name": METRIC_LABEL[m], "color": METRIC_COLOR[m], "values": [metric_value(r, m) for _, r in recent]}
-         for m in ("pass_rate", "exact_match_rate", "summary_score")],
+         for m in ("pass_rate", "exact_match_rate")],
     )
 
     points = drift.points[-TREND_RUNS:]
@@ -363,7 +349,7 @@ th[scope=row]{font-weight:400}
 .verdict{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;
 border:1px solid currentColor}
 .verdict.pass{color:var(--good-text)}.verdict.fail{color:var(--bad-text)}
-.category{font-weight:600}.summary{margin:6px 0}.error{color:var(--bad-text);overflow-wrap:anywhere}
+.category{font-weight:600}.error{color:var(--bad-text);overflow-wrap:anywhere}
 pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--page);
 padding:8px;border-radius:6px;margin:6px 0 0}
 details summary{cursor:pointer;color:var(--ink-2);font-size:13px}
@@ -496,7 +482,7 @@ window raised a per-run alert. Trends include runs on dataset {esc(run.dataset_v
 def _describe(path: Path, run: EvalRun) -> str:
     return (f"{path.name}\n    prompt {run.prompt_version} | dataset {run.dataset_version} | {run.model} | "
             f"{fmt_time(run.started_at)} | pass rate {fmt(run.overall.pass_rate, 'pct')} | "
-            f"summary score {fmt(run.metrics.summary_score_mean, 'score')}")
+            f"exact match {fmt(run.overall.exact_match_rate, 'pct')}")
 
 
 def main() -> None:
@@ -507,7 +493,7 @@ def main() -> None:
     parser.add_argument("--yes", action="store_true", help="don't ask to confirm the baseline")
     parser.add_argument("--out", type=Path, help="output HTML path (default: evals/reports/report__<run>.html)")
     parser.add_argument("--open", action="store_true", help="open the report in the browser")
-    parser.add_argument("--drift-metric", choices=["pass_rate", "exact_match_rate", "summary_score"],
+    parser.add_argument("--drift-metric", choices=["pass_rate", "exact_match_rate"],
                         default="pass_rate")
     parser.add_argument("--drift-window", type=int, default=DEFAULT_WINDOW)
     parser.add_argument("--drift-threshold", type=float, default=DEFAULT_THRESHOLD, help="e.g. 0.9 for 90%%")

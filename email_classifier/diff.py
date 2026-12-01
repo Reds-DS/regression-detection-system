@@ -38,8 +38,6 @@ def diff_runs(baseline: EvalRun, current: EvalRun, baseline_file: str) -> RunDif
         ("dataset_version", "dataset version"),
         ("model", "classifier model"),
         ("concurrency", "concurrency"),
-        ("judge_model", "judge model"),
-        ("judge_prompt_version", "judge prompt version"),
     ]:
         b, a = getattr(baseline, attr), getattr(current, attr)
         if b != a:
@@ -79,7 +77,6 @@ def diff_runs(baseline: EvalRun, current: EvalRun, baseline_file: str) -> RunDif
         baseline_dataset_version=baseline.dataset_version,
         pass_rate_delta=_delta(baseline.overall.pass_rate, current.overall.pass_rate),
         exact_match_rate_delta=_delta(baseline.overall.exact_match_rate, current.overall.exact_match_rate),
-        summary_score_delta=_delta(baseline.metrics.summary_score_mean, current.metrics.summary_score_mean, 2),
         by_category=by_category,
         improvements=improvements,
         regressions=regressions,

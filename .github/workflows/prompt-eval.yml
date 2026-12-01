@@ -20,11 +20,9 @@ concurrency:
   cancel-in-progress: true # a new push cancels the eval of the previous one
 
 env:
-  PYTHON_VERSION: "3.12"
+  UV_VERSION: "0.9.18" # same version as local development and the Dockerfile
   OLLAMA_VERSION: "0.40.19" # same version as local development
   CLASSIFIER_MODEL: "llama3.1:8b"
-  JUDGE_MODEL: "qwen2.5:7b-instruct"
-  RUN_JUDGE: "false" # "true" adds LLM-judge summary scores; roughly doubles the run time
   MAX_DROP: "0.05" # block when the pass rate drops more than 5 points
 
 jobs:
@@ -58,13 +56,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true # caches downloaded packages, keyed on uv.lock
 
-      - name: Install Python dependencies
-        run: python -m pip install -r requirements.txt
+      # Python version from .python-version; packages exactly as in uv.lock (--locked fails if it's stale).
+      - name: Install Python and dependencies
+        run: |
+          uv sync --locked
+          # Put the project environment first on PATH, so plain `python` below uses it. The base
+          # branch eval runs in another folder and uses this same environment.
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Unit tests
         run: python -m pytest -q
@@ -83,10 +86,8 @@ jobs:
           echo "::error::Ollama did not start"
           exit 1
 
-      - name: Pull models
-        run: |
-          ollama pull "$CLASSIFIER_MODEL"
-          if [ "$RUN_JUDGE" = "true" ]; then ollama pull "$JUDGE_MODEL"; fi
+      - name: Pull the model
+        run: ollama pull "$CLASSIFIER_MODEL"
 
       - name: Check out the base branch next to the PR
         env:
@@ -98,14 +99,16 @@ jobs:
       - name: Eval the base branch (baseline)
         working-directory: ${{ runner.temp }}/base
         run: |
-          if [ "$RUN_JUDGE" = "true" ]; then JUDGE_ARGS="--judge-model $JUDGE_MODEL"; else JUDGE_ARGS="--no-judge"; fi
-          python -m email_classifier.evaluate --model "$CLASSIFIER_MODEL" $JUDGE_ARGS \
+          # A base branch from before the judge was removed still runs the judge by default;
+          # turn it off there so both runs measure the same thing.
+          EXTRA_ARGS=""
+          if python -m email_classifier.evaluate --help | grep -q -- "--no-judge"; then EXTRA_ARGS="--no-judge"; fi
+          python -m email_classifier.evaluate --model "$CLASSIFIER_MODEL" $EXTRA_ARGS \
             --output "$RUNNER_TEMP/eval/baseline.json"
 
       - name: Eval the PR
         run: |
-          if [ "$RUN_JUDGE" = "true" ]; then JUDGE_ARGS="--judge-model $JUDGE_MODEL"; else JUDGE_ARGS="--no-judge"; fi
-          python -m email_classifier.evaluate --model "$CLASSIFIER_MODEL" $JUDGE_ARGS \
+          python -m email_classifier.evaluate --model "$CLASSIFIER_MODEL" \
             --output "$RUNNER_TEMP/eval/pr.json"
 
       # continue-on-error: the comment is posted even when the gate fails; the last step fails the job.

@@ -25,18 +25,15 @@ DEFAULT_WINDOW = 7
 DEFAULT_THRESHOLD = 0.90
 DEFAULT_MAX_DROP = 0.05
 
-Metric = Literal["pass_rate", "exact_match_rate", "summary_score"]
+Metric = Literal["pass_rate", "exact_match_rate"]
 Status = Literal["insufficient_data", "ok", "slow_drift", "below_threshold_alerted"]
 
 
 def metric_value(run: EvalRun, metric: Metric) -> float | None:
-    """The run's score for `metric`, as a fraction 0-1 (summary score 1-5 is divided by 5)."""
-    if metric == "pass_rate":
-        return run.overall.pass_rate
+    """The run's score for `metric`, as a fraction 0-1."""
     if metric == "exact_match_rate":
         return run.overall.exact_match_rate
-    mean = run.metrics.summary_score_mean
-    return None if mean is None else round(mean / 5, 4)
+    return run.overall.pass_rate
 
 
 class RunPoint(BaseModel):
@@ -94,7 +91,7 @@ def detect_drift(
     points: list[RunPoint] = []
     for path, run in history:
         value = metric_value(run, metric)
-        if value is None:  # e.g. summary score on a --no-judge run
+        if value is None:  # a run with no cases
             continue
         prev = points[-1].value if points else None
         change = None if prev is None else round(value - prev, 4)

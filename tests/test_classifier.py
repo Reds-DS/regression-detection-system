@@ -33,6 +33,7 @@ def test_prompt_files_are_valid():
     assert prompts, "expected at least one prompt file"
     assert load_prompt().version == prompts[-1].version
     assert load_prompt("v1").system_prompt.strip()
+    assert not any("summary" in p.system_prompt.lower() for p in prompts)  # label only
 
 
 def test_email_input_requires_body():
@@ -40,25 +41,23 @@ def test_email_input_requires_body():
         EmailInput(subject="hi", body="   ")
 
 
-def test_summary_must_be_one_sentence():
-    with pytest.raises(ValidationError):
-        EmailClassification(category="billing", summary="First line.\nSecond line.")
-    with pytest.raises(ValidationError):
-        EmailClassification(category="billing", summary="word " * 100)
-    ok = EmailClassification(category="billing", summary="Mr. Smith was charged twice for the Pro plan.")
-    assert ok.category is Category.BILLING
+def test_output_schema_is_label_only():
+    schema = EmailClassification.model_json_schema()
+    assert list(schema["properties"]) == ["category"] and schema["required"] == ["category"]
+    assert EmailClassification(category="billing").category is Category.BILLING
 
 
 def test_invalid_category_rejected():
     with pytest.raises(ValidationError):
-        EmailClassification(category="sales", summary="Something.")
+        EmailClassification(category="sales")
 
 
 def test_classify_email_with_fake_client():
-    client = FakeClient('{"category": "account", "summary": "The user cannot reset their password."}')
+    client = FakeClient('{"category": "account"}')
     result = classify_email({"subject": "Locked out", "body": "Reset link never arrives."}, client=client)
 
     assert result.category is Category.ACCOUNT
+    assert not hasattr(result, "summary")
     assert result.prompt_version == load_prompt().version
     assert result.model == "llama3.1:8b"
     call = client.calls[0]
@@ -68,7 +67,7 @@ def test_classify_email_with_fake_client():
     assert call["format"] == EmailClassification.model_json_schema()
 
 
-@pytest.mark.parametrize("content", ["not json", '{"category": "sales", "summary": "x"}', '{"category": "billing"}'])
+@pytest.mark.parametrize("content", ["not json", '{"category": "sales"}', "{}"])
 def test_invalid_model_output_raises(content):
     with pytest.raises(ClassificationError):
         classify_email({"body": "hello"}, client=FakeClient(content))

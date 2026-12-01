@@ -8,7 +8,7 @@ Critical (blocks the merge):
   1. The pass rate dropped by more than --max-drop (default 5 points) vs the baseline.
   2. A case of a critical difficulty (default: easy) passed in the baseline and fails now.
   3. The classifier returned no valid output for a case (model error or invalid JSON).
-Warnings (shown, not blocking): other regressions, a lower summary score, settings that differ.
+Warnings (shown, not blocking): other regressions, settings that differ.
 
     python -m email_classifier.ci --run pr.json --baseline base.json --summary summary.md --report report.html
 """
@@ -56,19 +56,17 @@ def evaluate_gate(baseline: EvalRun, run: EvalRun, diff: RunDiff, *, max_drop: f
     other_regs = [f for f in diff.regressions if f not in critical_regs]
     if other_regs:
         warnings.append(f"{len(other_regs)} regression(s) on other cases: " + ", ".join(f.id for f in other_regs) + ".")
-    if diff.summary_score_delta is not None and diff.summary_score_delta < 0:
-        warnings.append(f"Summary score (LLM judge) changed by {diff.summary_score_delta:+.2f}.")
     warnings.extend(f"Runs not fully comparable: {w}." for w in diff.warnings)
     return GateResult(passed=not critical, critical=critical, warnings=warnings)
 
 
-def _change(base, cur, kind: str) -> str:
+def _change(base: float | None, cur: float | None) -> str:
     if base is None or cur is None:
         return "—"
     d = cur - base
     if abs(d) < 1e-9:
         return "no change"
-    return f"{d * 100:+.1f} pts" if kind == "pct" else f"{d:+.2f}"
+    return f"{d * 100:+.1f} pts"
 
 
 def _flip_rows(flips: list[Flip], run: EvalRun) -> str:
@@ -91,14 +89,13 @@ def build_summary(baseline: EvalRun, run: EvalRun, diff: RunDiff, gate: GateResu
              f"**Baseline:** prompt `{baseline.prompt_version}` · dataset `{baseline.dataset_version}` · "
              f"`{baseline.model}` (base branch)", "",
              "| Metric | Baseline | This PR | Change |", "|---|---:|---:|---:|"]
-    metrics = [("Pass rate", baseline.overall.pass_rate, run.overall.pass_rate, "pct"),
-               ("Exact match", baseline.overall.exact_match_rate, run.overall.exact_match_rate, "pct"),
-               ("Summary score (judge)", baseline.metrics.summary_score_mean, run.metrics.summary_score_mean, "score")]
+    metrics = [("Pass rate", baseline.overall.pass_rate, run.overall.pass_rate),
+               ("Exact match", baseline.overall.exact_match_rate, run.overall.exact_match_rate)]
     for cat, score in run.by_category.items():
         b = baseline.by_category.get(cat)
-        metrics.append((f"Pass rate · {cat}", b.pass_rate if b else None, score.pass_rate, "pct"))
-    for label, b, c, kind in metrics:
-        lines.append(f"| {label} | {fmt(b, kind)} | {fmt(c, kind)} | {_change(b, c, kind)} |")
+        metrics.append((f"Pass rate · {cat}", b.pass_rate if b else None, score.pass_rate))
+    for label, b, c in metrics:
+        lines.append(f"| {label} | {fmt(b, 'pct')} | {fmt(c, 'pct')} | {_change(b, c)} |")
 
     if gate.critical:
         lines += ["", "### Critical (blocking)"] + [f"- {c}" for c in gate.critical]
