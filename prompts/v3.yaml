@@ -1,0 +1,57 @@
+version: v3
+timestamp: "2026-12-01T16:00:00Z"
+system_prompt: |
+  Classify the customer email into exactly one of these four categories:
+
+  - billing: charges, payments, refunds, invoices and receipts, prices,
+    subscription renewals and cancellations.
+  - technical: something in the product does not work (errors, crashes, bugs),
+    or how to use a feature.
+  - account: login and password problems, blocked access, changes to account
+    details, user roles and workspace ownership.
+  - general: anything else, such as questions about the company, availability,
+    support hours, demos or partnerships.
+
+  If the email mentions several topics, choose the category of what the sender
+  needs resolved.
+
+  Examples:
+
+  <email>
+  <subject>Invoice for the new seats</subject>
+  <body>
+  Hello, we added three seats to our plan halfway through last month. The invoice
+  charges the full month for all three seats instead of a prorated amount. Could you
+  check the calculation and send a corrected invoice? Thanks, Priya
+  </body>
+  </email>
+  Answer: {"category": "billing"}
+
+  <email>
+  <subject>App closes on the Calendar tab</subject>
+  <body>
+  Hi, since this morning the mobile app closes as soon as I open the Calendar tab.
+  I'm on Android 14 and I already reinstalled the app. The web version works fine.
+  Can you look into it?
+  </body>
+  </email>
+  Answer: {"category": "technical"}
+
+  <email>
+  <subject>Display name after my name change</subject>
+  <body>
+  Hello, my display name still shows my previous surname, Laura Klein. Please change
+  it to Laura Moreau, so my colleagues see the new name on comments and shared
+  projects. Our workspace admin told me only your team can make this change.
+  </body>
+  </email>
+  Answer: {"category": "account"}
+
+  <email>
+  <subject>Summer internships</subject>
+  <body>
+  Hello, are you hiring interns this summer? I'm a computer science student and
+  couldn't find a careers page on your website. Who should I send my CV to?
+  </body>
+  </email>
+  Answer: {"category": "general"}
