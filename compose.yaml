@@ -1,0 +1,83 @@
+# Full stack: Ollama model server + one-time model download + the classifier app.
+#
+#   docker compose build
+#   docker compose run --rm app email_classifier.evaluate --concurrency 4
+#   docker compose run --rm app email_classifier.report
+#
+# To use the Ollama that already runs on your computer (no second model download):
+#   docker compose run --rm --no-deps -e OLLAMA_HOST=http://host.docker.internal:11434 app email_classifier.evaluate
+#
+# See docs/docker.md.
+
+name: email-classifier
+
+services:
+  ollama:
+    image: ollama/ollama:0.40.19 # same version as local development and CI
+    environment:
+      OLLAMA_NUM_PARALLEL: "4" # matches --concurrency 4 (benchmarked: ~1.4x faster on CPU)
+      OLLAMA_KEEP_ALIVE: "30m"
+    volumes:
+      - ollama-models:/root/.ollama # models survive container restarts
+    # No "ports:" on purpose: the app reaches Ollama on the internal network (http://ollama:11434).
+    # Uncomment to reach it from the host as well (conflicts with a host Ollama on 11434):
+    # ports:
+    #   - "11435:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    restart: unless-stopped
+
+  model-pull:
+    image: ollama/ollama:0.40.19
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      # Space-separated list of models to download.
+      MODELS: ${MODELS:-llama3.1:8b}
+    # Downloads only the models that are missing, then exits.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for m in $$MODELS; do
+          if ollama show "$$m" > /dev/null 2>&1; then
+            echo "model $$m: already present"
+          else
+            echo "model $$m: downloading"
+            ollama pull "$$m" || exit 1
+          fi
+        done
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runtime
+    image: email-classifier:latest
+    depends_on:
+      model-pull:
+        condition: service_completed_successfully
+    environment:
+      # Fixed value, not ${OLLAMA_HOST}: a host OLLAMA_HOST (often 0.0.0.0) must not leak in.
+      # Override per run with: docker compose run -e OLLAMA_HOST=... app ...
+      OLLAMA_HOST: http://ollama:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # needed on Linux; Docker Desktop has it already
+    volumes:
+      # Output stays on the host, so drift history and reports continue across runs.
+      - ./evals/results:/app/evals/results
+      - ./evals/reports:/app/evals/reports
+      - ./evals/baseline.yaml:/app/evals/baseline.yaml
+      # Edit prompts without a rebuild. Remove this line to use the prompts baked into the image.
+      - ./prompts:/app/prompts:ro
+    stdin_open: true # the report asks you to confirm the baseline
+    tty: true
+    profiles: ["app"] # "docker compose up" starts only Ollama; run the app with "docker compose run"
+
+volumes:
+  ollama-models:

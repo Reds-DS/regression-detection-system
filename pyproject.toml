@@ -1,0 +1,23 @@
+[project]
+name = "email-classifier"
+version = "0.1.0"
+description = "LLM email classifier (Ollama) with versioned prompts, an eval pipeline, HTML reports and a CI gate."
+requires-python = ">=3.12"
+dependencies = [
+    "ollama>=0.6.3",
+    "pydantic>=2.12",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+# Installed by `uv sync` (default group); left out with `uv sync --no-dev` (Docker runtime image).
+dev = [
+    "pytest>=8.0",
+]
+
+# No [build-system]: uv treats this as an application, not a library to build. `uv sync` installs
+# the dependencies only, and the code runs from the project folder (uv run python -m email_classifier...).
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."] # `uv run pytest` does not put the project folder on sys.path by itself

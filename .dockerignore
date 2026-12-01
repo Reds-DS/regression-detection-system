@@ -1,0 +1,18 @@
+# Keep the build context small and the image free of local state.
+.git/
+.github/
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.vscode/
+.idea/
+
+# Output, not input: mounted at run time instead (see compose.yaml).
+evals/results/
+evals/reports/
+
+docs/
+Dockerfile
+compose*.yaml
+.dockerignore
