@@ -27,6 +27,15 @@ def test_v1_contents():
     assert sum(s.alternative_output is not None for s in ds.samples) == 7
 
 
+def test_v2_is_v1_plus_20_long_emails():
+    v1, v2 = load_dataset("v1"), load_dataset("v2")
+    assert v2.samples[:45] == v1.samples  # v1 part unchanged
+    added = v2.samples[45:]
+    assert [s.id for s in added] == [f"email-{n:03d}" for n in range(46, 66)]
+    assert all(s.difficulty.value == "difficult" and s.alternative_output is None for s in added)
+    assert Counter(s.output.value for s in added) == {"billing": 5, "technical": 5, "account": 5, "general": 5}
+
+
 def test_labels_are_normalized():
     s = EvalSample.model_validate(SAMPLE)
     assert s.output.value == "billing" and s.difficulty.value == "easy"

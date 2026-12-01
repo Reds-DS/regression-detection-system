@@ -1,0 +1,912 @@
+version: v2
+timestamp: "2026-12-01T12:00:00Z"
+changelog: |-
+  v2: added 20 long, difficult emails (email-046 to email-065) to check that the model
+  classifies and summarizes longer emails correctly. These emails mention several topics
+  and say which ones are NOT the request. Expected categories: billing 5, technical 5,
+  account 5, general 5.
+  v1: initial dataset: 45 samples across easy, average and difficult emails
+  (implicit topics, primary intent, edge cases, noise, long emails).
+samples:
+  # --- easy: simple examples ---
+  - id: email-001
+    email: |-
+      Hey,
+
+      I had a problem with my latest billing in your platform. When I reach out to your service they don't answer.
+      Please look at my latest billings and correct it
+
+      Best regards
+    output: billing
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-002
+    email: |-
+      Good morning,
+
+      I had some trouble regarding my login. When sending request for password generation it didn't work. what can I do?
+
+      Thanks for your help
+      Christina
+    output: account
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-003
+    email: |-
+      Good afternoon,
+
+      Where can I find the physical adress so I can come meet you in person?
+    output: general
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-004
+    email: |-
+      Provide me with explanation on how can I see my profile and modify some informations within.
+      I am waiting for your response
+    output: technical
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  # --- average: implicit topic ---
+  - id: email-005
+    email: |-
+      I don't know why this price was applied to my profile? did you change the price lately of your service?
+      Keep me informed I don't like taking decision on your own without telling client, it is not mentioned in your agreements
+    output: billing
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-006
+    email: |-
+      Hello,
+
+      I want to know what are your competitive advantages regarding your competitors? Is it the price of your subscription or something else?
+    output: general
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-007
+    email: |-
+      Hi man,
+
+      Recently my profile was blocked and I can't access it anymore. How to deal with this?
+    output: account
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-008
+    email: |-
+      Maam,
+
+      Do you have a procedure to buy safer product on your platform? Please provide me with detailed instructions if existing
+    output: technical
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  # --- easy: simple examples ---
+  - id: email-009
+    email: |-
+      I was charged twice for my subscription this month. Can you refund the second payment?
+    output: billing
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-010
+    email: |-
+      Is there a bug on your app? It crashes each time I want to upload my document....
+    output: technical
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-011
+    email: |-
+      Could you change the email address associated with my account?
+    output: account
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-012
+    email: |-
+      Hi,
+
+      Please include our VAT number in the next receipt.
+      Thank you for you actions
+    output: billing
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-013
+    email: |-
+      Do you offer your services in Canada and Mexico?
+      I am living in canada and i will travel to mexico next year.
+    output: general
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-014
+    email: |-
+      What are your customer support opening hours?
+    output: general
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  - id: email-015
+    email: |-
+      What is this error? The export button dont work on chrome. I am waiting for your response ASAP
+    output: technical
+    difficulty: easy
+    choice: make sure the classification works on simple examples first
+
+  # --- average: implicit topic ---
+  - id: email-016
+    email: |-
+      We have a new team lead. Can she take over as the workspace owner?
+    output: account
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-017
+    email: |-
+      HEllo,
+      We are a team of 15 and would like to see how your product works before making a decision of subscription and using your services.
+    output: general
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-018
+    email: |-
+      I left my previous company and no longer have access to my old work email. Can I keep my credentials?
+    output: account
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  - id: email-019
+    email: |-
+      Last month it was 19 euros. Today I see 29 euros on my bank statement. What changed?
+    output: billing
+    difficulty: average
+    choice: make sure the classification understand implicit topic without naming it directly.
+
+  # --- difficult: primary intent vs. distracting keywords ---
+  - id: email-020
+    email: |-
+      My subscription is paid and my account is active, but every report I export comes out blank. What the hell is going on?
+    output: technical
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-021
+    email: |-
+      Hello,
+      I saw several complaints about login problems. Before signing up, can you tell me whether your service is available in Germany?
+      best regards
+    output: general
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-022
+    email: |-
+      The invoice is correct, but the usage figures displayed in the dashboard haven't updated for three days.
+    output: technical
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-023
+    email: |-
+      I reset my password and recovered my account. Could you remove the late fee that was added while I was locked out last week?
+      Urgent!!
+    output: billing
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-024
+    email: |-
+      I already paid the renewal. The person who owns our workspace has left, and we need ownership transferred to me.
+    output: account
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  - id: email-025
+    email: |-
+      The app froze during checkout, but my bank shows two payments. I only need the extra charge reversed ASAP!
+    output: billing
+    difficulty: difficult
+    choice: make sure the classification understand primary intent rather than be distracted by secondary information / keywords.
+
+  # --- difficult: edge cases (two defensible categories) ---
+  - id: email-026
+    email: |-
+      I cancelled my membership yesterday, but it still shows next month as my renewal date. Can you sort it out?
+    output: billing
+    alternative_output: account
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-027
+    email: |-
+      I reset my password three times and still cannot get into my account. What can I do?
+    output: account
+    alternative_output: technical
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-028
+    email: |-
+      The payment page keeps rejecting my card even though it works everywhere else in the other plarform
+    output: technical
+    alternative_output: billing
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-029
+    email: |-
+      Can my wife use my subscription too, or does she need her own login?
+    output: general
+    alternative_output: account
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-030
+    email: |-
+      My invoice says 50 units, but the dashboard only shows 35. Which number is correct?
+    output: billing
+    alternative_output: technical
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-031
+    email: |-
+      Does the platform work with older Android phones? I can't open it with my phone.
+    output: general
+    alternative_output: technical
+    difficulty: difficult
+    choice: Edge cases
+
+  - id: email-032
+    email: |-
+      Can you explain how the extra storage works? I noticed there is an additional fee.
+    output: general
+    alternative_output: billing
+    difficulty: difficult
+    choice: Edge cases
+
+  # --- difficult: noise (sarcasm, mixed languages, typos, fragments) ---
+  - id: email-033
+    email: |-
+      Love paying for the same subscription twice. Really great deal for you guys. Can I have the extra payment back?
+    output: billing
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-034
+    email: |-
+      Bonjour, I can't acceder à mon compte, j’ai oublié mon mot de passe. Help please.
+    output: account
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-035
+    email: |-
+      Hola, do you guys offer soporte los weekends? Gracias.
+    output: general
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-036
+    email: |-
+      hi was chargd 49.99 insted of 29.99 pls refund diference
+    output: billing
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-037
+    email: |-
+      hi quick qasa available in uk?
+    output: general
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-038
+    email: |-
+      Refund from last week... still nothing in bank??
+    output: billing
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-039
+    email: |-
+      gr8, another FAQ that tells me nothing. do u actually offer live demos or not?
+    output: general
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-040
+    email: |-
+      cant uplod any pics. keeps sayin errror then screen goes blank
+    output: technical
+    difficulty: difficult
+    choice: Classification with noise
+
+  - id: email-041
+    email: |-
+      need change my email old one gone... new address how??
+    output: account
+    difficulty: difficult
+    choice: Classification with noise
+
+  # --- difficult: long emails ---
+  - id: email-042
+    email: |-
+      Hello,
+
+      Last week, I experienced some difficulties accessing my dashboard, but your support team helped me resolve the issue.
+
+      However, this morning, while reviewing my bank statement, I noticed that I had been charged €89 instead of the usual €49. I haven't requested any additional features or changed my subscription.
+
+      I checked my account settings, but everything seems normal. Could you please investigate this difference and refund the additional amount if it was charged by mistake?
+    output: billing
+    difficulty: difficult
+    choice: Classification of long emails
+
+  - id: email-043
+    email: |-
+      Hi team,
+
+      We recently upgraded to your premium subscription because we needed access to the advanced reporting features. The payment went through successfully, and all our employees have received their invitations.
+
+      Unfortunately, whenever we try to export a report, the application becomes unresponsive. We've tried different browsers, cleared our cache and even tested it on another computer, but nothing seems to work.
+
+      This is becoming quite frustrating because we have an important meeting on Friday and need these reports beforehand.
+
+      Could someone investigate what's causing this issue? We would appreciate a solution as soon as possible.
+
+      Best regards.
+    output: technical
+    difficulty: difficult
+    choice: Classification of long emails
+
+  - id: email-044
+    email: |-
+      Hello,
+
+      Our company has recently undergone some organizational changes, and the employee who originally created our workspace no longer works with us.
+
+      Unfortunately, she was the only administrator of our workspace. Although our monthly invoices are still being paid automatically, nobody on our team can manage user permissions or invite new employees.
+
+      We don't want to create another subscription because we would lose access to our historical data and existing projects.
+
+      Would it be possible to transfer administrative privileges to my profile? I can provide any documentation necessary to prove that I'm authorized to represent the company.
+
+      Please let me know how to proceed.
+
+      Kind regards.
+    output: account
+    difficulty: difficult
+    choice: Classification of long emails
+
+  - id: email-045
+    email: |-
+      Good afternoon,
+
+      I'm currently evaluating several software solutions for our company, which has approximately 120 employees across three European countries.
+
+      I've spent some time exploring your website and reading customer reviews. Your platform appears to meet most of our requirements, although I noticed some comments mentioning technical difficulties and unexpected subscription charges.
+
+      Before making a decision, we'd like to better understand your product's capabilities, particularly regarding multilingual support, data security and integration with third-party applications.
+
+      Do you offer personalized demonstrations for companies? We'd also be interested in speaking with someone who could explain how your solution might fit our business needs.
+
+      Looking forward to hearing from you.
+    output: general
+    difficulty: difficult
+    choice: Classification of long emails
+
+  # --- difficult: long emails (added in v2) ---
+
+  - id: email-046
+    email: |-
+      Subject: Problems since our company migrated to the enterprise plan
+
+      Hello,
+
+      About three weeks ago, our company decided to migrate all our employees from individual subscriptions to your enterprise solution. The migration itself went relatively smoothly, although we initially had some difficulties with user permissions and duplicate accounts. Your support team helped us resolve those problems.
+
+      Since Monday, however, we've noticed something strange when downloading reports. The information displayed on the dashboard appears to be correct, but the downloaded Excel files contain empty columns and sometimes completely incorrect dates.
+
+      Interestingly, this only happens when we select a date range longer than 30 days. Shorter periods seem to work perfectly.
+
+      Our finance department needs these reports for its monthly closing process, and manually correcting every file is becoming extremely time-consuming.
+
+      I've attached two examples showing the difference between the dashboard and the exported files. Could your engineering team investigate this behavior?
+
+      Kind regards.
+    output: technical
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-047
+    email: |-
+      Subject: Follow-up regarding my conversation with your support team
+
+      Good morning,
+
+      I contacted your customer support team approximately two weeks ago because I couldn't access some of the features included in my professional subscription. After several exchanges, one of your colleagues explained that my account had not been configured correctly following the upgrade.
+
+      Thankfully, everything is working now, and I can confirm that I have access to all the features.
+
+      However, during that period, I was unable to use the service for almost 18 days, despite paying the full monthly subscription.
+
+      Your colleague mentioned that a partial reimbursement might be possible and asked me to contact you again once the initial problem had been resolved.
+
+      I checked my bank account this morning, but I haven't received anything. Could you confirm whether the reimbursement has been approved and when I should expect the money?
+
+      I would appreciate a clear answer rather than being redirected to another department.
+
+      Thank you.
+    output: billing
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-048
+    email: |-
+      Subject: Former employee still associated with our organization
+
+      Hello,
+
+      I'm responsible for managing software subscriptions within our company. Last month, one of our senior managers resigned, and we're currently reviewing all the platforms she had access to.
+
+      We discovered that she originally registered our organization using her personal email address rather than her professional one. Consequently, although the company pays all the invoices, her personal profile remains the primary owner of our workspace.
+
+      We have contacted her, but unfortunately, she is currently abroad and unavailable.
+
+      Everything on the platform is functioning normally, and we don't have any outstanding payment issues. However, we're concerned that someone outside the organization still has administrative control over sensitive company information.
+
+      We would like to transfer ownership of the workspace to our current operations director and revoke the former employee's administrative permissions.
+
+      Please let us know which documents we need to provide to authorize this change.
+
+      Best regards.
+    output: account
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-049
+    email: |-
+      Subject: Questions from our procurement department
+
+      Good afternoon,
+
+      Our organization is currently reviewing several software providers as part of a broader digital transformation initiative.
+
+      We have approximately 350 employees, although we anticipate that only 80 to 100 people would initially use your solution. Our IT department has reviewed your technical documentation, and our finance department has already downloaded the publicly available pricing information.
+
+      Before presenting our recommendations to senior management, we would like to understand how your company typically works with organizations of our size.
+
+      For example, do you provide onboarding sessions, employee training, dedicated customer success managers or assistance during the initial implementation?
+
+      We are not yet ready to create an account or purchase a subscription. We are simply gathering information to determine whether your company would be a suitable long-term partner.
+
+      Would it be possible to arrange an introductory meeting with someone from your commercial team?
+
+      Thank you in advance.
+    output: general
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-050
+    email: |-
+      Subject: This is becoming unnecessarily complicated
+
+      Hi,
+
+      I've been a customer since 2022 and have never experienced any serious problems with your service until recently.
+
+      In October, I received an email encouraging me to switch from monthly payments to an annual subscription. The offer included a 25% discount, which seemed reasonable, so I accepted it through the link provided.
+
+      The confirmation page displayed the discounted price, and I subsequently received an email confirming the change. Everything seemed fine.
+
+      Yesterday, while preparing my business expenses, I noticed that the amount actually deducted from my credit card corresponds to the full annual price without any discount.
+
+      I tried checking the subscription section of my account, but the promotional offer is no longer visible.
+
+      I don't want to cancel my subscription or change anything about my current plan. I simply want the original promotional price to be honored and the difference returned to my card.
+
+      I've attached screenshots of the original offer.
+
+      Regards.
+    output: billing
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-051
+    email: |-
+      Subject: Potential partnership with your company
+
+      Hello,
+
+      I work for a small consulting firm specializing in helping medium-sized businesses improve their operational processes. Over the past few months, several of our clients have expressed interest in solutions similar to yours.
+
+      One of our consultants previously used your platform at another company and recommended that we investigate it further. We created a free trial last week and encountered a minor login issue, but that has already been resolved.
+
+      We've also reviewed your different subscription options and have a reasonable understanding of the costs involved.
+
+      What we haven't been able to find is information regarding potential partnerships. Specifically, we're interested in knowing whether you have a reseller program or an official framework for consulting companies that recommend and implement your software for their clients.
+
+      Could you put us in contact with the department responsible for business partnerships?
+
+      Many thanks.
+    output: general
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-052
+    email: |-
+      Subject: Scheduled reports arriving at inconsistent times
+
+      Hi team,
+
+      We have configured approximately 25 automated reports across several departments. Most of them are scheduled to be delivered every Monday morning at 8 a.m.
+
+      Until recently, this worked without any issues. However, since the beginning of last month, some reports have been arriving an hour earlier, while others are delivered almost two hours late.
+
+      We initially thought this might be related to daylight saving time, but the behavior appears to differ between users who are located in the same office and have identical account settings.
+
+      Our administrator checked the workspace configuration, and all users have the necessary permissions. We also confirmed that our subscription includes automated reporting.
+
+      I ran a small test yesterday with two identical reports, and they arrived 47 minutes apart despite having the same scheduled delivery time.
+
+      Is there a known issue with your scheduling system? Could someone investigate the inconsistent execution times?
+
+      Thanks.
+    output: technical
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-053
+    email: |-
+      Subject: Unable to complete identity verification after changing phones
+
+      Hello,
+
+      I recently moved to another country for work and changed both my mobile phone and telephone number.
+
+      Unfortunately, I forgot that my account was protected by two-factor authentication linked to my previous device. I no longer have that device, and the old number has been disconnected by my mobile provider.
+
+      My password is still correct, and the website recognizes my email address. However, I obviously cannot provide the requested authentication code.
+
+      I understand that this security mechanism is functioning exactly as intended, so I don't believe there is anything wrong with your application.
+
+      My annual subscription remains active, and I would prefer not to register another profile because my existing account contains several years of project history.
+
+      I'm happy to provide identification or answer any security questions necessary to verify my identity.
+
+      Could you initiate the account recovery procedure so that I can register my new authentication device?
+
+      Best regards.
+    output: account
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-054
+    email: |-
+      Subject: Unexpected behavior when working with large documents
+
+      Bonjour,
+
+      We've been testing your platform for several months, particularly the document management functionality.
+
+      Everything worked reasonably well during our trial period, which is why we decided to purchase five professional licenses last week. Our employees have successfully activated their accounts, and the payment has been processed.
+
+      However, we recently started working with larger documents containing approximately 200 to 300 pages.
+
+      Whenever we upload one of these files, the application indicates that the upload has completed successfully. The problem occurs when we attempt to open the document: only the first 20 or 30 pages are available, and the remaining pages appear completely blank.
+
+      J'ai essayé plusieurs navigateurs, mais le problème reste le même.
+
+      Your documentation indicates that these documents are within the supported file size limits.
+
+      I've also tested smaller versions of the same files, which work correctly. Could you investigate why the document preview is incomplete?
+
+      Merci.
+    output: technical
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-055
+    email: |-
+      Subject: Availability of educational resources for our students
+
+      Dear team,
+
+      I'm a lecturer at a university, where I teach a course covering digital tools and business process automation.
+
+      Several students have recently mentioned your product, and I believe it could provide an interesting practical example for next semester's classes.
+
+      I spent some time exploring your website and noticed that certain advanced features require a paid subscription. However, we are not currently looking to purchase licenses because the structure of the course has not yet been finalized.
+
+      At this stage, I'm interested in knowing whether you provide publicly available teaching materials, demonstration environments, recorded webinars or sample projects that university lecturers can incorporate into their courses.
+
+      Our students have very different levels of technical expertise, so introductory resources would be particularly valuable.
+
+      If you have a dedicated educational resources page or a university outreach program, could you please point me in the right direction?
+
+      Kind regards.
+    output: general
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-056
+    email: |-
+      Subject: Incorrect company information on previous invoices
+
+      Hello,
+
+      Our accounting department is currently preparing documents for an external audit, and we've discovered an issue with several invoices issued by your company over the past six months.
+
+      Earlier this year, our organization changed its registered legal name following a restructuring. We updated our customer profile at the time, and the new company name is correctly displayed when we log in.
+
+      However, the invoices generated between June and September still contain our previous legal name and an outdated VAT registration number.
+
+      The amounts charged are correct, and all payments have been successfully completed. We don't need any changes to our user accounts or workspace configuration.
+
+      Our accountant has explained that the documents cannot be processed in their current form.
+
+      Could your invoicing department issue corrected versions of those four invoices using our updated legal information?
+
+      I've included the relevant invoice references and our current company registration details below.
+
+      Thank you for your assistance.
+    output: billing
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-057
+    email: |-
+      Subject: Reorganization of permissions across multiple departments
+
+      Good morning,
+
+      We're currently restructuring the way our internal teams collaborate on your platform. Until now, all employees have had relatively broad access to shared projects because our organization was quite small.
+
+      As we've grown, our compliance department has recommended introducing stricter access controls, particularly for projects involving confidential customer information.
+
+      We've reviewed your documentation and confirmed that our existing subscription supports the permission structure we need. We don't require additional licenses or an upgrade.
+
+      The complication is that our original administrator configured several departments under a single group, and we would now like to separate them into independent groups with different access levels.
+
+      I have prepared a spreadsheet containing the employees, their departments and their required permissions.
+
+      We would appreciate your assistance in applying these organizational changes to our existing workspace without deleting any projects or disrupting our employees' access to their authorized resources.
+
+      Please confirm how we can proceed with these permission changes.
+
+      Regards.
+    output: account
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-058
+    email: |-
+      Subject: Apparently cancelling isn't enough anymore
+
+      Hello,
+
+      I'm writing because I'm genuinely confused about the amount of effort required to stop paying for a service that I no longer use.
+
+      I cancelled my subscription approximately six weeks ago after our company decided to move to another provider. I received a cancellation confirmation and downloaded all the documents I needed before my access expired.
+
+      Since then, I haven't logged into the platform, and as far as I can tell, my subscription has been successfully terminated.
+
+      Imagine my surprise when I reviewed this month's credit card statement and discovered another €129 payment to your company.
+
+      I contacted my bank to verify that this wasn't simply a delayed transaction from the previous month, and they confirmed that it was a new payment.
+
+      I'm not asking you to investigate the cancellation process or restore access to anything. I would like this unauthorized renewal charge refunded and written confirmation that no further payments will be collected.
+
+      Thanks.
+    output: billing
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-059
+    email: |-
+      Subject: Duplicate notifications sent to customers through your API
+
+      Hi support,
+
+      We're using your API as part of an integration between our internal CRM and your platform.
+
+      The integration has been running successfully for approximately eight months. Last week, we upgraded our subscription to accommodate additional API usage, but we didn't make any changes to our application code.
+
+      Since Thursday, several customers have reported receiving the same notification multiple times.
+
+      After investigating our logs, we discovered that identical webhook events are being delivered repeatedly, sometimes with different timestamps but the same event identifier.
+
+      Our application normally handles occasional retries, but the volume of duplicate events has increased considerably.
+
+      We verified that our API credentials are valid, our payment status is up to date and our endpoint consistently returns successful HTTP responses.
+
+      I've attached sanitized logs containing the relevant event identifiers and response codes.
+
+      Could your engineering team investigate whether there has been a recent change to your webhook delivery or retry mechanism?
+
+      Best.
+    output: technical
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-060
+    email: |-
+      Subject: Evaluating your platform for international expansion
+
+      Hello,
+
+      Our business currently operates exclusively in France, but we're preparing to expand into Spain, Belgium and Italy over the next 18 months.
+
+      We already use several different software providers, and our management team would prefer to consolidate those tools into a single solution where possible.
+
+      Your product has been recommended by one of our external consultants. We've reviewed the website and watched some of your demonstration videos, which were helpful.
+
+      However, most of the examples appear to focus on English-speaking organizations.
+
+      Before investing additional time in evaluating the solution, we would like to know which languages are supported across your customer-facing interfaces, documentation, training sessions and support services.
+
+      We're also interested in knowing whether your platform is generally available in all the European markets mentioned above.
+
+      We don't currently have an account and are not requesting a commercial quotation at this stage. We simply need this information for our preliminary feasibility assessment.
+
+      Thank you.
+    output: general
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-061
+    email: |-
+      Subject: Two profiles created under different email addresses
+
+      Hi,
+
+      I think I've managed to create a rather complicated situation with my profiles.
+
+      When I first started using your platform, I registered with my personal Gmail address. A few months later, my employer purchased a company subscription and invited me using my professional email address.
+
+      Since then, I've been switching between the two profiles depending on the project I'm working on.
+
+      The problem is that I'm leaving my current employer next month, and I would like to consolidate the projects that belong to me personally under my original profile.
+
+      My manager has already confirmed which projects I'm authorized to retain, so there shouldn't be any ownership disputes.
+
+      Both profiles are accessible, and everything is functioning correctly. I don't need any reimbursement or changes to the company's subscription.
+
+      Would it be possible to consolidate my authorized personal projects into a single profile and remove the duplicate profile associated with my professional email address?
+
+      Thanks for your help.
+    output: account
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-062
+    email: |-
+      Subject: Questions about your company's data management policies
+
+      Good afternoon,
+
+      I'm conducting a preliminary assessment of several software vendors on behalf of our legal and compliance departments.
+
+      Your solution appears to meet many of our business requirements, although we haven't yet completed the technical evaluation.
+
+      As part of our internal procedures, we need to collect information about each potential provider's data management practices before allowing our employees to create trial accounts.
+
+      In particular, we're interested in understanding where customer data is generally hosted, whether your organization relies on external subprocessors and whether customers can request documentation regarding your data retention policies.
+
+      Our IT department may eventually have more specific technical questions, but those will be addressed during a later stage.
+
+      For now, we are simply looking for your standard publicly available compliance documentation, privacy policies and any relevant security certifications.
+
+      Could you send us links to the appropriate resources or tell us where this information is published?
+
+      Kind regards.
+    output: general
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-063
+    email: |-
+      Subject: Significant discrepancy in our monthly usage charges
+
+      Hello,
+
+      We received our monthly statement yesterday, and something doesn't seem right.
+
+      Our contract includes 100,000 processing credits per month, with additional usage charged according to a predefined rate.
+
+      We exceeded our allowance last month, which was expected because we were processing a large collection of historical documents. According to the final usage report supplied by your platform, we consumed approximately 125,000 credits.
+
+      However, the invoice includes charges for 75,000 additional credits instead of 25,000.
+
+      We've reviewed our internal processing logs, and they are consistent with the figures shown in your usage report.
+
+      There haven't been any changes to our subscription, and we are satisfied with the platform's performance.
+
+      Our finance department has temporarily placed the invoice on hold until we receive clarification.
+
+      Could you provide a detailed breakdown of how the additional charges were calculated and issue an adjusted invoice if the extra credits were charged incorrectly?
+
+      Regards.
+    output: billing
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-064
+    email: |-
+      Subject: Urgent request concerning unauthorized access
+
+      Hello,
+
+      I received an automated notification yesterday evening informing me that someone had signed into my profile from a location I didn't recognize.
+
+      Initially, I assumed the notification might have been generated because I occasionally use a VPN. However, after checking my recent activity, I noticed two unfamiliar devices connected to my profile.
+
+      I've already changed my password, but I would like to take some additional precautions.
+
+      There are no unusual transactions on my payment history, and I haven't noticed any unexpected modifications to my projects. The application itself is working normally.
+
+      Nevertheless, given the confidential nature of some of my documents, I would prefer not to take any unnecessary risks.
+
+      Could you revoke all existing login sessions, remove the unfamiliar devices and help me configure additional authentication requirements for future sign-ins?
+
+      I'm available to complete any identity verification steps required before these changes can be applied.
+
+      Thank you for treating this as a priority.
+    output: account
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
+
+
+  - id: email-065
+    email: |-
+      Subject: Search results inconsistent across different users
+
+      Hi everyone,
+
+      We've encountered a strange issue that we're struggling to reproduce consistently.
+
+      Our company uses your platform to store several thousand internal documents, and employees frequently rely on the search functionality to find information.
+
+      Over the past few days, some employees have reported that recently uploaded documents don't appear in their search results, even though other employees can find exactly the same documents using identical search queries.
+
+      We initially suspected that the affected users had insufficient permissions. However, our administrator confirmed that everyone involved belongs to the same group and has identical access rights.
+
+      We also verified that affected employees can open the missing documents directly through their URLs without any restrictions.
+
+      What's particularly interesting is that some documents suddenly appear in search results several hours later, without anyone modifying the workspace settings.
+
+      We've tested this behavior across multiple browsers and computers with similar results.
+
+      Could you investigate whether there's an issue with your search indexing or synchronization process? I've attached several examples with timestamps.
+
+      Thanks.
+    output: technical
+    difficulty: difficult
+    choice: "Make sure the model summarize well and classify the correct mail for longer emails"
